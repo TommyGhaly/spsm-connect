@@ -117,10 +117,33 @@ export function WeekDays({
    */
   const restedOn = useRef(-1);
 
+  /*
+   * The offset the wheel was last sent to by code, or null once the reader has
+   * taken hold of it. While it is set the picked day is kept on the band as the
+   * days above it are measured: the week opens before its schedule lands, every
+   * day the band's height, and when the entries arrive a long Monday pushes
+   * Wednesday down — leaving the wheel on the end of Tuesday until a swipe.
+   */
+  const parkedAt = useRef<number | null>(null);
+
   // A new week, or a new height, puts the wheel back where it has to start.
   useEffect(() => {
     restedOn.current = -1;
   }, [range.from, slot]);
+
+  const target = starts[index] ?? 0;
+
+  /*
+   * Moves the wheel by code. A jump also sets `offset` itself: the wheel's
+   * first jump happens as it mounts, before the native scroll event is wired
+   * to `offset`, so the fold read 0 — the picked day drawn as a neighbour
+   * below, the band blank — until a swipe sent a real scroll event.
+   */
+  const park = (y: number, animated: boolean) => {
+    parkedAt.current = y;
+    wheel.current?.scrollTo({ y, animated });
+    if (!animated) offset.setValue(y);
+  };
 
   useEffect(() => {
     if (slot === 0) return;
@@ -128,11 +151,19 @@ export function WeekDays({
     // Animated only for a turn within the week the wheel is already showing.
     const animated = restedOn.current !== -1;
     restedOn.current = index;
-    wheel.current?.scrollTo({ y: starts[index] ?? 0, animated });
-    // `starts` follows `measured`, which only grows a day and never moves one
-    // that is already in place; a re-measure is not a reason to scroll.
+    park(target, animated);
+    // A re-measure alone is the effect below's business, not a new pick.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [index, slot, range.from]);
+
+  // The picked day moved because a day above it grew: follow it, unless the
+  // reader has scrolled since — then where the wheel is is theirs.
+  useEffect(() => {
+    if (slot === 0 || parkedAt.current === null || parkedAt.current === target) return;
+    if (restedOn.current !== index) return;
+    park(target, false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [target, index, slot]);
 
   /** The day the wheel has come to rest on: the one whose span holds `y`. */
   const settle = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
@@ -185,6 +216,9 @@ export function WeekDays({
             onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: offset } } }], {
               useNativeDriver: true,
             })}
+            onScrollBeginDrag={() => {
+              parkedAt.current = null;
+            }}
             onMomentumScrollEnd={settle}
             accessibilityLabel={`Day by day, ${range.label}`}
           >
