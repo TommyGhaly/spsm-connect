@@ -106,6 +106,7 @@ export function Sheet({
   onClose,
   label,
   header,
+  footer,
   children,
 }: {
   open: boolean;
@@ -126,12 +127,18 @@ export function Sheet({
    * Optional only so a sheet with nothing to pin does not have to pass one.
    */
   header?: ReactNode;
+  /**
+   * Buttons pinned under the scroller, for a sheet whose verbs would otherwise
+   * scroll out of reach — the cash sale's Cancel and Record, as on the website.
+   */
+  footer?: ReactNode;
   children: ReactNode;
 }) {
   const theme = useTheme();
   const { height } = useWindowDimensions();
   const keyboard = useKeyboardInset();
   const [headerHeight, setHeaderHeight] = useState(0);
+  const [footerHeight, setFooterHeight] = useState(0);
   const [scrolled, setScrolled] = useState(false);
 
   /*
@@ -154,7 +161,7 @@ export function Sheet({
    * The floor is for the landscape phone with a keyboard up, where 85% of what
    * is left is barely a line. Something short and scrollable beats a sliver.
    */
-  const ceiling = Math.max(80, (height - keyboard) * 0.85 - headerHeight);
+  const ceiling = Math.max(80, (height - keyboard) * 0.85 - headerHeight - (footer ? footerHeight : 0));
 
   return (
     <Modal
@@ -244,6 +251,21 @@ export function Sheet({
             >
               {children}
             </ScrollView>
+
+            {footer ? (
+              <View
+                onLayout={(event) => setFooterHeight(event.nativeEvent.layout.height)}
+                style={{
+                  paddingHorizontal: theme.space.md,
+                  paddingVertical: theme.space.sm,
+                  backgroundColor: theme.color.paperRaised,
+                  borderTopWidth: 1,
+                  borderTopColor: theme.color.rule,
+                }}
+              >
+                {footer}
+              </View>
+            ) : null}
           </View>
         </View>
       </View>

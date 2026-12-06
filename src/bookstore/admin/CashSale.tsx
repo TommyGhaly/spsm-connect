@@ -18,12 +18,17 @@
  *
  * Buyer details are all optional. Most of these sales are anonymous; an email,
  * when one is given, gets the parish's usual confirmation.
+ *
+ * The website's `features/bookstore/CashSale.tsx` is the same screen, and this
+ * follows it: a menu of every item, filed under the shop's categories with sold
+ * out ones still listed, a box that narrows it by name, and Cancel and Record
+ * pinned at the bottom while the rest scrolls.
  * ---------------------------------------------------------------------------
  */
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { randomUUID } from 'expo-crypto';
-import { salesTaxCents, taxLabel } from '@spsm/shared';
+import { groupProducts, salesTaxCents, taxLabel } from '@spsm/shared';
 
 import { Close, Field, Pair, Problem, Sheet } from '@/components/Fields';
 import { Button, Card } from '@/components/Surface';
@@ -31,7 +36,7 @@ import { Body, Heading, Label, Micro, Small } from '@/components/Type';
 import { money } from '@/payments/money';
 import { useTheme } from '@/theme/ThemeProvider';
 
-import { lineName, matches, unitOf, watchCatalog, type Catalog, type ShopProduct } from '../data';
+import { lineName, unitOf, watchCatalog, type Catalog, type ShopProduct } from '../data';
 
 interface Line {
   product: ShopProduct;
@@ -90,9 +95,19 @@ export function CashSaleSheet({ onClose, onDone }: { onClose: () => void; onDone
     [lines, live],
   );
 
-  const found = useMemo(() => {
-    if (term.trim() === '') return [];
-    return (catalog?.products ?? []).filter((one) => matches(one, term)).slice(0, 8);
+  /*
+   * The menu: every item the shop sells, filed under its own categories, sold
+   * out included (its Add is disabled) so the table can say "we are out" rather
+   * than wonder whether it was ever stocked. The box above only narrows it by
+   * name — nobody at the table knows a SKU. The website's rule, word for word.
+   */
+  const menu = useMemo(() => {
+    if (!catalog) return [];
+    const needle = term.trim().toLowerCase();
+    const shown = needle
+      ? catalog.products.filter((one) => one.name.toLowerCase().includes(needle))
+      : catalog.products;
+    return groupProducts(shown, catalog.settings.sections);
   }, [catalog, term]);
 
   const subtotal = current.reduce((sum, line) => sum + unitOf(line.product, line.size) * line.quantity, 0);
@@ -126,7 +141,6 @@ export function CashSaleSheet({ onClose, onDone }: { onClose: () => void; onDone
       if (at === -1) return [...was, { product, size, quantity: 1 }];
       return was.map((line, index) => (index === at ? { ...line, quantity: line.quantity + 1 } : line));
     });
-    setTerm('');
   };
 
   const change = (index: number, by: number) => {
@@ -171,16 +185,30 @@ export function CashSaleSheet({ onClose, onDone }: { onClose: () => void; onDone
     </View>
   );
 
+  /* Pinned under the scroller, so Record is in reach however long the menu is. */
+  const actions = (
+    <View style={{ flexDirection: 'row', gap: theme.space.sm }}>
+      <View style={{ flex: 1 }}>
+        <Button label="Cancel" tone="quiet" onPress={onClose} disabled={sending} />
+      </View>
+      <View style={{ flex: 1 }}>
+        <Button
+          label={sending ? 'Recording…' : total > 0 ? `Record ${money(total)}` : 'Record sale'}
+          onPress={() => void submit()}
+          disabled={sending || current.length === 0 || Boolean(over) || Boolean(tenderedProblem)}
+          busy={sending}
+        />
+      </View>
+    </View>
+  );
+
   if (recorded) {
     return (
       <Sheet open onClose={onDone} label="Cash sale recorded" header={header}>
         <Card gap={theme.space.sm}>
-          <Heading>Recorded — {money(recorded.total)}</Heading>
+          <Heading>Sale recorded: {money(recorded.total)}</Heading>
           <Body color={theme.color.inkSoft}>
-            {recorded.change > 0
-              ? `Give ${money(recorded.change)} change.`
-              : 'No change due.'}{' '}
-            The stock has been taken off, and the sale is in Square as cash.
+            {recorded.change > 0 ? `Change due: ${money(recorded.change)}.` : 'No change due.'}
           </Body>
         </Card>
         <Button label="Done" onPress={onDone} />
@@ -189,10 +217,9 @@ export function CashSaleSheet({ onClose, onDone }: { onClose: () => void; onDone
   }
 
   return (
-    <Sheet open onClose={onClose} label="Record a cash sale" header={header}>
+    <Sheet open onClose={onClose} label="Record a cash sale" header={header} footer={actions}>
       <Body color={theme.color.inkSoft}>
-        For a sale paid in cash at the table. It is recorded in Square as cash and taken off
-        the stock, so the shop does not sell the same copy online.
+        Add what was bought. The sale goes into Square as cash and comes off the stock.
       </Body>
 
       {catalogFailed ? (
@@ -202,23 +229,28 @@ export function CashSaleSheet({ onClose, onDone }: { onClose: () => void; onDone
       ) : null}
 
       <Field
-        label="Find an item"
+        label="Search"
         value={term}
         onChange={setTerm}
-        placeholder="Title or SKU"
+        placeholder={catalog ? 'Item name' : 'Loading items…'}
         autoCapitalize="none"
         autoComplete="off"
-        readOnly={sending}
+        readOnly={!catalog || sending}
       />
 
-      {found.length > 0 ? (
-        <View style={{ gap: theme.space.xs }}>
-          {found.map((product) => (
-            <Found key={product.slug} product={product} onAdd={(size) => add(product, size)} />
+      {menu.length > 0 ? (
+        <View style={{ gap: theme.space.sm }} accessibilityLabel="Item menu">
+          {menu.map((group) => (
+            <View key={group.id ?? 'unsorted'} style={{ gap: theme.space.xs }}>
+              {group.label ? <Label>{group.label}</Label> : null}
+              {group.items.map((product) => (
+                <Found key={product.slug} product={product} onAdd={(size) => add(product, size)} />
+              ))}
+            </View>
           ))}
         </View>
       ) : term.trim() !== '' && catalog ? (
-        <Micro color={theme.color.inkFaint}>Nothing in the shop matches that.</Micro>
+        <Micro color={theme.color.inkFaint}>No items match.</Micro>
       ) : null}
 
       {current.length > 0 ? (
@@ -263,7 +295,7 @@ export function CashSaleSheet({ onClose, onDone }: { onClose: () => void; onDone
       ) : null}
 
       <Field
-        label="Cash handed over"
+        label="Cash received (optional)"
         value={tendered}
         onChange={setTendered}
         placeholder={total > 0 ? (total / 100).toFixed(2) : '20.00'}
@@ -271,7 +303,7 @@ export function CashSaleSheet({ onClose, onDone }: { onClose: () => void; onDone
         hint={
           tenderedCents !== null && !tenderedProblem && tenderedCents > total
             ? `Change: ${money(tenderedCents - total)}`
-            : 'Optional. Leave empty for the exact amount.'
+            : undefined
         }
         error={tenderedProblem}
         readOnly={sending}
@@ -283,13 +315,12 @@ export function CashSaleSheet({ onClose, onDone }: { onClose: () => void; onDone
         <Field label="Last name" value={lastName} onChange={setLastName} autoComplete="off" readOnly={sending} />
       </Pair>
       <Field
-        label="Email"
+        label="Email (for a receipt)"
         value={email}
         onChange={setEmail}
         keyboard="email-address"
         autoCapitalize="none"
         autoComplete="off"
-        hint="Given, it gets the usual confirmation email."
         readOnly={sending}
       />
       <Field label="Phone" value={phone} onChange={setPhone} keyboard="phone-pad" autoComplete="off" readOnly={sending} />
@@ -300,28 +331,15 @@ export function CashSaleSheet({ onClose, onDone }: { onClose: () => void; onDone
         </Problem>
       ) : null}
 
-      <View style={{ flexDirection: 'row', gap: theme.space.sm }}>
-        <View style={{ flex: 1 }}>
-          <Button label="Cancel" tone="quiet" onPress={onClose} disabled={sending} />
-        </View>
-        <View style={{ flex: 1 }}>
-          <Button
-            label={sending ? 'Recording…' : total > 0 ? `Record ${money(total)}` : 'Record sale'}
-            onPress={() => void submit()}
-            disabled={sending || current.length === 0 || Boolean(over) || Boolean(tenderedProblem)}
-            busy={sending}
-          />
-        </View>
-      </View>
     </Sheet>
   );
 }
 
-/** A search result: tap to add one, or tap a size for clothing. */
+/** A menu item: tap Add for one, or a size for clothing. Sold out stays listed, greyed. */
 function Found({ product, onAdd }: { product: ShopProduct; onAdd: (size: string | null) => void }) {
   const theme = useTheme();
   const left = product.sizes ? null : product.stockCount;
-  const gone = left === 0;
+  const gone = product.sizes ? product.sizes.every((size) => size.count <= 0) : left === 0;
 
   return (
     <View
@@ -332,6 +350,7 @@ function Found({ product, onAdd }: { product: ShopProduct; onAdd: (size: string 
         borderWidth: 1,
         borderColor: theme.color.rule,
         backgroundColor: theme.color.paperRaised,
+        opacity: gone ? 0.6 : 1,
       }}
     >
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.space.sm }}>
@@ -342,7 +361,7 @@ function Found({ product, onAdd }: { product: ShopProduct; onAdd: (size: string 
             {product.sizes ? '' : left === null ? ' · not counted' : gone ? ' · sold out' : ` · ${left} on hand`}
           </Micro>
         </View>
-        {product.sizes ? null : <Step label="Add" what={`Add ${product.name}`} onPress={() => onAdd(null)} disabled={gone} />}
+        {product.sizes ? null : <Step label={gone ? 'Sold out' : 'Add'} what={`Add ${product.name}`} onPress={() => onAdd(null)} disabled={gone} />}
       </View>
       {product.sizes ? (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.space.xs }}>
