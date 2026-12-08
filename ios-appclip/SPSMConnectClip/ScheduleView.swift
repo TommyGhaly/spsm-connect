@@ -44,6 +44,9 @@ struct ScheduleView: View {
     /// The day in the middle of the wheel. `nil` until the week arrives, then
     /// today — or the week's first day, for a week today is not in.
     @State private var centred: Int?
+    /// How far the finger has pulled the wheel off `centred`, in days — kept
+    /// here so the header's red disc can slide with the wheel as it turns.
+    @State private var pull: CGFloat = 0
     /// The month's day open in the sheet, by `yyyy-MM-dd`.
     @State private var sheetDay: String?
 
@@ -126,7 +129,7 @@ struct ScheduleView: View {
             // website hangs pips down the side instead, but on a
             // phone that costs the cards the width their pictures
             // need, and this strip was already here saying the same.
-            WeekHeader(week: week, centred: index) { picked in
+            WeekHeader(week: week, centred: index, position: CGFloat(index) - pull) { picked in
                 withAnimation(.spring(response: 0.4, dampingFraction: 0.86)) {
                     centred = picked
                 }
@@ -135,7 +138,7 @@ struct ScheduleView: View {
             DayWheel(days: week.days, centred: Binding(
                 get: { index },
                 set: { centred = $0 }
-            ), screenBottom: screenBottom)
+            ), pull: $pull, screenBottom: screenBottom)
 
             Legend()
         }
@@ -236,6 +239,8 @@ private func normalisedWords(_ title: String) -> [String] {
 private struct WeekHeader: View {
     let week: ScheduleWeek
     let centred: Int
+    /// Where the wheel is, in days, mid-drag included: the disc's place.
+    let position: CGFloat
     let onPick: (Int) -> Void
 
     var body: some View {
@@ -261,9 +266,22 @@ private struct WeekHeader: View {
 
                 HStack(spacing: 0) {
                     ForEach(Array(week.days.enumerated()), id: \.element.day) { index, day in
-                        Button { onPick(index) } label: { DayPip(day: day, isCentred: index == centred) }
-                            .buttonStyle(.plain)
-                            .frame(maxWidth: .infinity)
+                        Button { onPick(index) } label: {
+                            DayPip(day: day, under: max(0, 1 - abs(CGFloat(index) - position) / 0.6))
+                        }
+                        .buttonStyle(.plain)
+                        .frame(maxWidth: .infinity)
+                    }
+                }
+                // The red disc, one for the strip, sliding under the dates as
+                // the wheel turns rather than jumping once it lands.
+                .background(alignment: .topLeading) {
+                    GeometryReader { proxy in
+                        let cell = proxy.size.width / CGFloat(max(1, week.days.count))
+                        Circle()
+                            .fill(Ink.accent)
+                            .frame(width: 34, height: 34)
+                            .offset(x: cell * position + (cell - 34) / 2, y: 2)
                     }
                 }
                 .padding(.top, 8)
@@ -275,21 +293,28 @@ private struct WeekHeader: View {
 
 private struct DayPip: View {
     let day: ScheduleDay
-    /// The day the wheel is on: a solid red disc with the date in white, so the
-    /// tab follows the wheel in one mark rather than an outline. Today, when
-    /// it is not that day, is its date in bold red — how the phone's own
+    /// How much of the header's sliding red disc is under this date: 1 for the
+    /// day the wheel is on, which reads white on it, 0 half a cell away. Today,
+    /// when it is not that day, is its date in bold red — how the phone's own
     /// Calendar marks it — so a turned wheel never loses where today went and
     /// the two never look alike.
-    let isCentred: Bool
+    let under: CGFloat
+
+    private var isCentred: Bool { under > 0.5 }
 
     var body: some View {
         VStack(spacing: 5) {
-            Text(day.dateNumber)
-                .font(.headline.monospacedDigit().weight(isCentred || day.isToday ? .bold : .semibold))
-                .foregroundStyle(isCentred ? Ink.inkInverse : (day.isToday ? Ink.accent : Ink.ink))
-                .frame(width: 34, height: 34)
-                .background(Circle().fill(isCentred ? Ink.accent : Color.clear))
-                .animation(.easeOut(duration: 0.15), value: isCentred)
+            ZStack {
+                Text(day.dateNumber)
+                    .font(.headline.monospacedDigit().weight(day.isToday ? .bold : .semibold))
+                    .foregroundStyle(day.isToday ? Ink.accent : Ink.ink)
+                    .opacity(1 - under)
+                Text(day.dateNumber)
+                    .font(.headline.monospacedDigit().weight(.bold))
+                    .foregroundStyle(Ink.inkInverse)
+                    .opacity(under)
+            }
+            .frame(width: 34, height: 34)
 
             HStack(spacing: 2) {
                 ForEach(Array(day.occurrences.prefix(5).enumerated()), id: \.offset) { _, item in
@@ -411,6 +436,8 @@ private struct DayCard: View {
 private struct DayWheel: View {
     let days: [ScheduleDay]
     @Binding var centred: Int
+    /// The finger's pull off `centred`, in days.
+    @Binding var pull: CGFloat
     /// The bottom of the screen, in global space, so the wheel can stop short
     /// of it rather than run off the end.
     let screenBottom: CGFloat
@@ -419,7 +446,6 @@ private struct DayWheel: View {
     @State private var natural: [String: CGFloat] = [:]
     /// Where the wheel's top sat when it first appeared.
     @State private var top: CGFloat?
-    @State private var drag: CGFloat = 0
     /// How far the centred day's entries are scrolled.
     @State private var scroll: CGFloat = 0
     @State private var scrollAtStart: CGFloat?
@@ -485,7 +511,7 @@ private struct DayWheel: View {
     /// Where the wheel is, in days, with the finger's pull included — 2.4 is
     /// Wednesday, most of the way to Thursday.
     private var position: CGFloat {
-        CGFloat(centred) - drag / slot
+        CGFloat(centred) - pull
     }
 
     private var wheel: some View {
@@ -513,9 +539,9 @@ private struct DayWheel: View {
                     perspective: 0.35
                 )
                 .scaleEffect(reduceMotion ? 1 : 1 - depth * 0.04)
-                // The neighbours a step down from the card, not a ghost of it:
-                // 0.85 one day out, so their dates read at a glance.
-                .opacity(max(0.3, 1 - Double(depth) * 0.15))
+                // The neighbours well back from the card: any stronger and the
+                // day above read as the centred card's heading.
+                .opacity(max(0.2, 1 - Double(depth) * 0.55))
                 .accessibilityHidden(!isCentred)
             }
         }
@@ -564,14 +590,14 @@ private struct DayWheel: View {
 
                     if wanted < 0 {
                         scroll = 0
-                        drag = centred == 0 || !fromTop ? -wanted * 0.35 : -wanted
+                        pull = (centred == 0 || !fromTop ? -wanted * 0.35 : -wanted) / slot
                     } else if wanted > limit {
                         scroll = limit
-                        let pull = -(wanted - limit)
-                        drag = centred == days.count - 1 || !fromEnd ? pull * 0.35 : pull
+                        let over = -(wanted - limit)
+                        pull = (centred == days.count - 1 || !fromEnd ? over * 0.35 : over) / slot
                     } else {
                         scroll = wanted
-                        drag = 0
+                        pull = 0
                     }
                 }
                 .onEnded { value in
@@ -597,7 +623,7 @@ private struct DayWheel: View {
                     next = max(0, min(days.count - 1, next))
                     withAnimation(.spring(response: 0.4, dampingFraction: 0.86)) {
                         centred = next
-                        drag = 0
+                        pull = 0
                         scroll = settle
                     }
                 }
@@ -631,7 +657,7 @@ private struct WheelPeek: View {
             Text("\(day.shortWeekday.uppercased()) \(day.dateNumber)")
                 .font(Face.label.monospacedDigit())
                 .kerning(0.8)
-                .foregroundStyle(day.isToday ? Ink.accent : Ink.inkSoft)
+                .foregroundStyle(day.isToday ? Ink.accent : Ink.inkFaint)
 
             if day.isToday {
                 Text("TODAY")
@@ -646,7 +672,7 @@ private struct WheelPeek: View {
             if day.occurrences.isEmpty {
                 Text("Nothing scheduled")
                     .font(.caption)
-                    .foregroundStyle(Ink.inkSoft)
+                    .foregroundStyle(Ink.inkFaint)
             } else {
                 HStack(spacing: 3) {
                     ForEach(Array(day.occurrences.enumerated()), id: \.offset) { _, item in

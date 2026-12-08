@@ -110,6 +110,15 @@ export function WeekDays({
   const [offset] = useState(() => new Animated.Value(0));
   const wheel = useRef<ScrollView>(null);
 
+  /** The day under the band's middle at a scroll offset of `y`. */
+  const dayAt = (y: number) => {
+    let at = 0;
+    starts.forEach((start, i) => {
+      if (y >= start - slot / 2) at = i;
+    });
+    return at;
+  };
+
   /*
    * Where the wheel last came to rest, so a pick that *came from* the wheel is
    * not scrolled to a second time — and a pick from a tab, or Today, or a new
@@ -168,20 +177,44 @@ export function WeekDays({
   /** The day the wheel has come to rest on: the one whose span holds `y`. */
   const settle = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
     if (slot === 0) return;
-    const y = event.nativeEvent.contentOffset.y;
-    let at = 0;
-    starts.forEach((start, i) => {
-      if (y >= start - slot / 2) at = i;
-    });
+    const at = dayAt(event.nativeEvent.contentOffset.y);
     const day = days[at];
     if (!day) return;
     restedOn.current = at;
     if (day !== picked) onPick(day);
   };
 
+  /*
+   * Where the strip's red disc sits, straight off the scroll offset: on a
+   * day's cell while that day fills the band, sliding to the next cell as the
+   * wheel turns to it. Held for the whole of a long day, from its top to its end.
+   */
+  const discStops: number[] = [];
+  const discCells: number[] = [];
+  starts.forEach((start, i) => {
+    discStops.push(start);
+    discCells.push(i);
+    const over = overs[i] ?? 0;
+    if (over > 0) {
+      discStops.push(start + over);
+      discCells.push(i);
+    }
+  });
+  const discAt =
+    slot > 0 && discStops.length > 1
+      ? offset.interpolate({ inputRange: discStops, outputRange: discCells, extrapolate: 'clamp' })
+      : null;
+
   return (
     <View style={{ flex: 1, gap: theme.space.xs }}>
-      <Strip range={range} byDay={byDay} today={today} picked={picked} onPick={onPick} />
+      <Strip
+        range={range}
+        byDay={byDay}
+        today={today}
+        picked={picked}
+        discAt={discAt}
+        onPick={onPick}
+      />
 
       <View
         style={{ flex: 1 }}
@@ -348,23 +381,82 @@ function Strip({
   byDay,
   today,
   picked,
+  discAt,
   onPick,
 }: {
   range: ViewRange;
   byDay: Map<string, CalendarOccurrence[]>;
   today: string;
   picked: string;
+  /** The wheel's position in days (2.4: most of the way to Thursday), or null before it has one. */
+  discAt: Animated.AnimatedInterpolation<number> | null;
   onPick: (day: string) => void;
 }) {
   const theme = useTheme();
+  const [width, setWidth] = useState(0);
+  const cell = width / Math.max(1, range.days.length);
+  const sliding = discAt !== null && width > 0;
 
   return (
-    <View style={{ flexDirection: 'row' }} accessibilityRole="tablist">
-      {range.days.map((day) => {
+    <View
+      style={{ flexDirection: 'row' }}
+      accessibilityRole="tablist"
+      onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
+    >
+      {/*
+        The red disc, one for the strip, sliding under the dates with the
+        wheel. Laid out as a cell is — an invisible weekday, then the disc —
+        so it sits exactly where a cell's own disc would.
+      */}
+      {sliding ? (
+        <View
+          pointerEvents="none"
+          style={{ position: 'absolute', top: 0, left: 0, right: 0, gap: 2 }}
+        >
+          <Text style={{ fontSize: 10, fontWeight: '600', letterSpacing: 0.8, opacity: 0 }}>
+            MON
+          </Text>
+          <Animated.View
+            style={{
+              width: 32,
+              height: 32,
+              borderRadius: 16,
+              backgroundColor: theme.color.accent,
+              transform: [
+                {
+                  translateX: discAt.interpolate({
+                    inputRange: [0, 1],
+                    outputRange: [(cell - 32) / 2, (cell - 32) / 2 + cell],
+                    extrapolate: 'extend',
+                  }),
+                },
+              ],
+            }}
+          />
+        </View>
+      ) : null}
+
+      {range.days.map((day, i) => {
         const parts = dayParts(day);
         const entries = byDay.get(day) ?? [];
         const isToday = day === today;
         const isPicked = day === picked;
+        /*
+         * How much of the disc is under this date: 1 with it centred, 0 half a
+         * cell either way. The white date fades in on that rather than flipping
+         * at once, so it is never white on bare paper while the disc slides.
+         */
+        const under = sliding
+          ? discAt.interpolate({
+              inputRange: [i - 0.6, i, i + 0.6],
+              outputRange: [0, 1, 0],
+              extrapolate: 'clamp',
+            })
+          : null;
+        const dateStyle = {
+          fontSize: 15,
+          fontVariant: ['tabular-nums' as const],
+        };
 
         return (
           <Pressable
@@ -394,23 +486,48 @@ function Strip({
                 borderRadius: 16,
                 alignItems: 'center',
                 justifyContent: 'center',
-                backgroundColor: isPicked ? theme.color.accent : 'transparent',
+                backgroundColor: isPicked && !sliding ? theme.color.accent : 'transparent',
               }}
             >
-              <Text
-                style={{
-                  fontSize: 15,
-                  fontWeight: isPicked || isToday ? '700' : '500',
-                  fontVariant: ['tabular-nums'],
-                  color: isPicked
-                    ? theme.color.inkInverse
-                    : isToday
-                      ? theme.color.accent
-                      : theme.color.ink,
-                }}
-              >
-                {parts.dayOfMonth}
-              </Text>
+              {under ? (
+                <>
+                  <Animated.Text
+                    style={{
+                      ...dateStyle,
+                      fontWeight: isToday ? '700' : '500',
+                      color: isToday ? theme.color.accent : theme.color.ink,
+                      opacity: Animated.subtract(1, under),
+                    }}
+                  >
+                    {parts.dayOfMonth}
+                  </Animated.Text>
+                  <Animated.Text
+                    style={{
+                      ...dateStyle,
+                      position: 'absolute',
+                      fontWeight: '700',
+                      color: theme.color.inkInverse,
+                      opacity: under,
+                    }}
+                  >
+                    {parts.dayOfMonth}
+                  </Animated.Text>
+                </>
+              ) : (
+                <Text
+                  style={{
+                    ...dateStyle,
+                    fontWeight: isPicked || isToday ? '700' : '500',
+                    color: isPicked
+                      ? theme.color.inkInverse
+                      : isToday
+                        ? theme.color.accent
+                        : theme.color.ink,
+                  }}
+                >
+                  {parts.dayOfMonth}
+                </Text>
+              )}
             </View>
             <View style={{ height: 6 }}>
               <Dots entries={entries} max={5} count={false} />
@@ -449,18 +566,19 @@ function PeekLine({
         alignItems: 'center',
         gap: theme.space.sm,
         paddingHorizontal: theme.space.md,
-        // A step down from the card rather than a ghost of it: at 0.6 in the
-        // faintest ink the neighbouring days were hard to read at all.
-        opacity: 0.9,
+        // Well back from the card. Drawn any stronger, the line just above the
+        // card read as its heading — on Tuesday, "MON 7" sat on top of it and
+        // looked like the day you were reading.
+        opacity: 0.45,
       }}
     >
       <Text
         style={{
-          fontSize: 12,
-          fontWeight: '600',
+          fontSize: 11,
+          fontWeight: '500',
           letterSpacing: 0.8,
           fontVariant: ['tabular-nums'],
-          color: isToday ? theme.color.accent : theme.color.inkSoft,
+          color: isToday ? theme.color.accent : theme.color.inkFaint,
         }}
       >
         {parts.weekdayShort.toUpperCase()} {parts.dayOfMonth}
@@ -469,7 +587,7 @@ function PeekLine({
       {entries.length > 0 ? (
         <Dots entries={entries} count={false} />
       ) : (
-        <Text style={{ fontSize: 12, color: theme.color.inkSoft }}>Nothing scheduled</Text>
+        <Text style={{ fontSize: 11, color: theme.color.inkFaint }}>Nothing scheduled</Text>
       )}
     </View>
   );
