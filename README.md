@@ -247,6 +247,7 @@ with. `../Website/docs/app-clip-experiences.md` is the other end of it.
 | `/c/bookstore` | The shelf, and Apple Pay under it; hands off only when it cannot charge |
 | `/c/forms` | Opens on `config/forms.nfcFormSlug`; the list is one press away |
 | `/c/photos` | The camera, filed against `config/events.mainSection` — changeable from the pill |
+| `/c/suggestions` | Always the `suggestions` form, fixed in code — no setting can repoint it |
 
 Seven of the eight are the **full app's own screens**, unforked. That is what
 `src/clip/shims/expo-router.tsx` buys: Metro resolves `expo-router` to it in the

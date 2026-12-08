@@ -78,6 +78,7 @@ const CARDS = [
   { slug: 'bookstore', lines: ['Book-', 'store'] },
   { slug: 'forms', lines: ['Church', 'Forms'] },
   { slug: 'photos', lines: ['Photo-', 'graphs'] },
+  { slug: 'suggestions', lines: ['Sugges-', 'tions'] },
   /*
    * Taksis's, not this app's: uploaded against Taksis's own App Clip
    * experience for /c/register-vehicle. Drawn here so it is laid out like the
@@ -166,7 +167,7 @@ function cardSvg({ lines, palette = 'church' }, scene) {
 }
 
 /**
- * Check the eight slugs still match `src/clip/experiences.ts`.
+ * Check the nine slugs still match `src/clip/experiences.ts`.
  *
  * Read as text rather than imported — that file is TypeScript. A regex over its
  * `slug:` lines is crude and is enough for the one failure that matters: an

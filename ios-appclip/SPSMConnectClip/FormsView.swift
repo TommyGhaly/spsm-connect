@@ -23,12 +23,26 @@ import SwiftUI
 /// `embed`/`external` forms, which live with somebody else; and a form with a
 /// **photo** field, which needs an upload this clip cannot authorise yet — see
 /// `FormModel.swift`.
+///
+/// ## `/c/suggestions` is this screen with the setting taken out
+///
+/// The suggestions tag passes `fixedSlug`, and then `config/forms` is never
+/// read: the tag opens `ClipDestination.suggestionsFormSlug` and only that, so
+/// nobody can repoint the sticker by the suggestions box from the admin
+/// screen. Everything after the read — closed, elsewhere, filling, sent — is
+/// the same code, because it is the same kind of form.
 struct FormsView: View {
-    @StateObject private var model = FormsScreenModel()
+    let destination: ClipDestination
+    @StateObject private var model: FormsScreenModel
     @State private var sheet: IdentifiableURL?
 
+    init(destination: ClipDestination = .forms, fixedSlug: String? = nil) {
+        self.destination = destination
+        _model = StateObject(wrappedValue: FormsScreenModel(fixedSlug: fixedSlug))
+    }
+
     var body: some View {
-        ClipScreen(destination: .forms) {
+        ClipScreen(destination: destination) {
             /*
              * The tag opens one form, but it is not a cage: somebody by the car
              * park may have come for the baptism form. The list is a tap away
@@ -218,6 +232,13 @@ final class FormsScreenModel: ObservableObject {
     private var started = false
     /// The form on screen, when it was chosen from the list rather than the tag.
     private var chosenSlug: String?
+    /// The form a fixed tag opens instead of `config/forms.nfcFormSlug` —
+    /// `/c/suggestions`. Nil for `/c/forms`, which follows the setting.
+    private let fixedSlug: String?
+
+    init(fixedSlug: String? = nil) {
+        self.fixedSlug = fixedSlug
+    }
 
     var isChoosing: Bool {
         if case .choosing = state { return true }
@@ -280,7 +301,7 @@ final class FormsScreenModel: ObservableObject {
         vehicle = VehicleInput()
         showProblems = false
         messages = []
-        let slug = chosenSlug
+        let slug = chosenSlug ?? fixedSlug
         Task {
             do {
                 let form: ParishForm

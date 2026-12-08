@@ -43,6 +43,7 @@ export const ANDROID_LINK_PATHS: readonly ({ exact: string } | { prefix: string 
   { exact: '/c/bookstore' },
   { exact: '/c/forms' },
   { exact: '/c/photos' },
+  { exact: '/c/suggestions' },
   { exact: '/events' },
   { prefix: '/events/' },
   { exact: '/calendar' },
@@ -331,7 +332,7 @@ const config: ExpoConfig = {
     },
     infoPlist: {
       // Universal links for /events/** (galleries), the /parking NFC tag, and
-      // the eight /c/* App Clip experiences.
+      // the nine /c/* App Clip experiences.
       LSApplicationQueriesSchemes: ['https'],
       ITSAppUsesNonExemptEncryption: false,
       /*

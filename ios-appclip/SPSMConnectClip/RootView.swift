@@ -21,6 +21,7 @@ struct RootView: View {
         case .bookstore: BookstoreView()
         case .forms: FormsView()
         case .photos: PhotosView()
+        case .suggestions: FormsView(destination: .suggestions, fixedSlug: ClipDestination.suggestionsFormSlug)
         }
     }
 }

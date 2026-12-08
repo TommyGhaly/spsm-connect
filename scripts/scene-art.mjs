@@ -44,6 +44,7 @@ export const FRAMING = {
   bookstore: { top: 70, focus: 300 },
   forms: { top: 48, focus: 330 },
   photos: { top: 40, focus: 318 },
+  suggestions: { top: 30, focus: 300 },
   'register-vehicle': { top: 62, focus: 345 },
 };
 

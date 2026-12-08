@@ -1,11 +1,11 @@
 /**
- * The eight App Clip experiences, as one table.
+ * The nine App Clip experiences, as one table.
  *
  * ---------------------------------------------------------------------------
- * **One binary, eight invocations.** There is no such thing as eight App Clips.
- * There is one clip target — `org.spsm.connect.Clip` — and eight *experiences*
+ * **One binary, nine invocations.** There is no such thing as nine App Clips.
+ * There is one clip target — `org.spsm.connect.Clip` — and nine *experiences*
  * registered against it in App Store Connect, each with its own URL, card title,
- * subtitle and image. All eight share one 15 MB budget.
+ * subtitle and image. All nine share one 15 MB budget.
  *
  * Every URL is `https://spsmwayland.org/c/<slug>`, which is the shape Taksis's
  * vehicle-registration clip already uses on this domain. Three properties come
@@ -20,7 +20,7 @@
  *      is that file, and it is also the Android and dismissed-the-card fallback.
  *   3. **It keeps the two apps apart.** `/c/register-vehicle` is Taksis's and
  *      stays Taksis's; the association file gives it that one path and gives
- *      these eight to SPSM Connect, with no glob overlapping the other app.
+ *      these nine to SPSM Connect, with no glob overlapping the other app.
  *
  * ## Four things every row has to agree with, outside this repository
  *
@@ -62,6 +62,13 @@ export const PUBLIC_ORIGIN = 'https://www.spsmwayland.org';
 /** The one path segment every experience sits under. Taksis is here too. */
 export const CLIP_PREFIX = '/c';
 
+/**
+ * The form the `suggestions` tag opens, fixed in code rather than read from
+ * `config/forms` — see that row. The clip has the same string in
+ * `ClipDestination.swift`, and the website's fallback page links to it.
+ */
+export const SUGGESTIONS_FORM_SLUG = 'suggestions';
+
 export type ClipSlug =
   | 'give'
   | 'schedule'
@@ -70,7 +77,8 @@ export type ClipSlug =
   | 'plans'
   | 'bookstore'
   | 'forms'
-  | 'photos';
+  | 'photos'
+  | 'suggestions';
 
 /**
  * How much of the errand this binary can finish on its own.
@@ -78,7 +86,7 @@ export type ClipSlug =
  * `native` — the clip does the thing. `handoff` — the clip explains the thing
  * and offers the full app, because something it needs is not in that target.
  *
- * **All eight are `native` today.** The bookstore was the last handoff and
+ * **All nine are `native` today.** The bookstore was the last handoff and
  * stopped being one when Apple Pay removed the need to type anything; its row
  * carries the reasoning and the measurement that went with it. The case is
  * kept because the distinction is real and the next experience may need it —
@@ -229,6 +237,23 @@ export const EXPERIENCES: readonly Experience[] = [
     appPath: '/',
     sitePath: '/events',
   },
+  {
+    slug: 'suggestions',
+    title: 'Suggestions',
+    card: 'Share a suggestion with the church',
+    /*
+     * The fixed-form tag, and the difference from `forms` is the whole point.
+     * `/c/forms` opens whatever the office has put in
+     * `config/forms.nfcFormSlug`, and an administrator can change that from
+     * the app. This one opens `SUGGESTIONS_FORM_SLUG` and nothing else, so the
+     * sticker by the suggestions box cannot be pointed somewhere new by a
+     * setting — only by a release. The office still writes the form itself in
+     * the form builder; what is fixed is which form the tag opens.
+     */
+    kind: 'native',
+    appPath: `/forms/${SUGGESTIONS_FORM_SLUG}`,
+    sitePath: `/forms/${SUGGESTIONS_FORM_SLUG}`,
+  },
 ];
 
 export function experience(slug: string): Experience | undefined {
@@ -253,11 +278,13 @@ export function siteUrlFor(slug: ClipSlug): string {
  * instead of a handoff. See `navigate.ts`.
  *
  * `/` is matched exactly rather than by prefix, or every path in the app would
- * resolve to the camera.
+ * resolve to the camera. An exact match wins over a prefix, so
+ * `/forms/suggestions` is the suggestions row and not the forms row.
  */
 export function experienceForAppPath(path: string): Experience | undefined {
   const clean = (path.split('?')[0] ?? '').replace(/\/+$/, '') || '/';
-  return EXPERIENCES.find(
-    (entry) => entry.appPath === clean || (entry.appPath !== '/' && clean.startsWith(`${entry.appPath}/`)),
+  return (
+    EXPERIENCES.find((entry) => entry.appPath === clean) ??
+    EXPERIENCES.find((entry) => entry.appPath !== '/' && clean.startsWith(`${entry.appPath}/`))
   );
 }

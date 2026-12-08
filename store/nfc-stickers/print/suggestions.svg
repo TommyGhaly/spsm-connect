@@ -1,0 +1,257 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1342" height="1342" viewBox="-59.05511811023622 -59.05511811023622 1118.1102362204724 1118.1102362204724">
+  <defs>
+    <!-- Behind the church's name, so it reads over a bright sky. -->
+    <linearGradient id="topShade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1a0503" stop-opacity="0.7"/>
+      <stop offset="1" stop-color="#1a0503" stop-opacity="0"/>
+    </linearGradient>
+    <!-- The shade the words sit on: clear over the picture, nearly solid by the URL. -->
+    <linearGradient id="lowShade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4f0e09" stop-opacity="0"/>
+      <stop offset="0.25" stop-color="#4f0e09" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#4f0e09" stop-opacity="0.97"/>
+    </linearGradient>
+    <clipPath id="disc"><circle cx="500" cy="500" r="500"/></clipPath>
+  </defs>
+
+  <g>
+    <rect x="-59.05511811023622" y="-59.05511811023622" width="1118.1102362204724" height="1118.1102362204724" fill="#4f0e09"/>
+    <g transform="translate(48.1 12.2) scale(2.2593)">
+  <defs>
+    <linearGradient id="suggestions-wall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#4f120d"/>
+      <stop offset="60%" stop-color="#330b08"/>
+      <stop offset="100%" stop-color="#1f0605"/>
+    </linearGradient>
+    <radialGradient id="suggestions-light" cx="50%" cy="38%" r="60%">
+      <stop offset="0%" stop-color="#ecd28f" stop-opacity="0.24"/>
+      <stop offset="45%" stop-color="#d9b867" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#1a0505" stop-opacity="0.5"/>
+    </radialGradient>
+    <radialGradient id="suggestions-flame-glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffe9a8" stop-opacity="0.75"/>
+      <stop offset="40%" stop-color="#e8b85a" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#e8b85a" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="suggestions-panel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#6b3f22"/>
+      <stop offset="100%" stop-color="#3a1f10"/>
+    </linearGradient>
+    <linearGradient id="suggestions-ledge" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#c8925c"/>
+      <stop offset="100%" stop-color="#7a4a2a"/>
+    </linearGradient>
+    <linearGradient id="suggestions-ledge-front" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#6b3f22"/>
+      <stop offset="100%" stop-color="#2b150a"/>
+    </linearGradient>
+    <linearGradient id="suggestions-box-front" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#b9824e"/>
+      <stop offset="55%" stop-color="#8a5a34"/>
+      <stop offset="100%" stop-color="#5a3a22"/>
+    </linearGradient>
+    <linearGradient id="suggestions-box-side" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#5a3a22"/>
+      <stop offset="100%" stop-color="#2b150a"/>
+    </linearGradient>
+    <linearGradient id="suggestions-box-top" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#e2b07a"/>
+      <stop offset="100%" stop-color="#b07a4a"/>
+    </linearGradient>
+    <linearGradient id="suggestions-inset" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#6b4226"/>
+      <stop offset="100%" stop-color="#9a6a3e"/>
+    </linearGradient>
+    <linearGradient id="suggestions-gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fff4d6"/>
+      <stop offset="40%" stop-color="#d9b867"/>
+      <stop offset="100%" stop-color="#7c5f24"/>
+    </linearGradient>
+    <radialGradient id="suggestions-medal" cx="40%" cy="35%" r="70%">
+      <stop offset="0%" stop-color="#fff4d6"/>
+      <stop offset="45%" stop-color="#d9b867"/>
+      <stop offset="100%" stop-color="#7c5f24"/>
+    </radialGradient>
+    <linearGradient id="suggestions-paper" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fffaf0"/>
+      <stop offset="70%" stop-color="#f9efec"/>
+      <stop offset="100%" stop-color="#e3cfc3"/>
+    </linearGradient>
+    <linearGradient id="suggestions-candle" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#e8dcc4"/>
+      <stop offset="45%" stop-color="#fffaf0"/>
+      <stop offset="100%" stop-color="#cdbb9c"/>
+    </linearGradient>
+    <linearGradient id="suggestions-cup" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#6e1a14"/>
+      <stop offset="40%" stop-color="#b8372b"/>
+      <stop offset="100%" stop-color="#481010"/>
+    </linearGradient>
+    <filter id="suggestions-shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="8"/></filter>
+    <filter id="suggestions-shadow-sm" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3"/></filter>
+    <filter id="suggestions-soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.2"/></filter>
+  </defs>
+
+  <!-- plaster wall -->
+  <rect x="-160" y="-160" width="720" height="720" fill="url(#suggestions-wall)"/>
+  <!-- faint stone courses in the plaster -->
+  <g stroke="#1f0605" stroke-width="1.4" opacity="0.35" fill="none">
+    <path d="M-60 52 H460"/>
+    <path d="M-60 112 H460"/>
+    <path d="M-60 172 H460"/>
+    <path d="M-60 232 H460"/>
+    <path d="M60 52 V112 M190 52 V112 M330 52 V112"/>
+    <path d="M0 112 V172 M120 112 V172 M260 112 V172 M380 112 V172"/>
+    <path d="M60 172 V232 M200 172 V232 M330 172 V232"/>
+  </g>
+  <!-- carved wooden wainscot below the ledge -->
+  <rect x="-160" y="296" width="720" height="264" fill="url(#suggestions-panel)"/>
+  <g fill="none" stroke="#2b150a" stroke-width="2" opacity="0.6">
+    <rect x="18" y="318" width="102" height="70" rx="3"/>
+    <rect x="149" y="318" width="102" height="70" rx="3"/>
+    <rect x="280" y="318" width="102" height="70" rx="3"/>
+  </g>
+  <g fill="none" stroke="#a87448" stroke-width="1" opacity="0.4">
+    <rect x="20" y="320" width="98" height="66" rx="2"/>
+    <rect x="151" y="320" width="98" height="66" rx="2"/>
+    <rect x="282" y="320" width="98" height="66" rx="2"/>
+  </g>
+  <!-- the ledge everything stands on -->
+  <rect x="-160" y="284" width="720" height="14" fill="url(#suggestions-ledge)"/>
+  <rect x="-160" y="298" width="720" height="9" fill="url(#suggestions-ledge-front)"/>
+  <path d="M-60 284.6 H460" stroke="#f0c38c" stroke-width="1.2" opacity="0.7"/>
+  <rect x="-160" y="-160" width="720" height="720" fill="url(#suggestions-light)"/>
+
+  <!-- candle on the left, in a brass holder -->
+  <circle cx="74" cy="182" r="58" fill="url(#suggestions-flame-glow)"/>
+  <ellipse cx="78" cy="290" rx="34" ry="5" fill="#120404" opacity="0.55" filter="url(#suggestions-shadow-sm)"/>
+  <ellipse cx="74" cy="284" rx="26" ry="6" fill="url(#suggestions-gold)"/>
+  <path d="M54 284 C54 276 64 274 66 268 H82 C84 274 94 276 94 284 Z" fill="url(#suggestions-gold)"/>
+  <rect x="64" y="262" width="20" height="7" rx="2" fill="#b08d43"/>
+  <path d="M65 263 H83" stroke="#fff4d6" stroke-width="1" opacity="0.8"/>
+  <rect x="67" y="196" width="14" height="67" rx="2" fill="url(#suggestions-candle)"/>
+  <path d="M67 200 C70 204 72 199 74 204 C76 208 79 202 81 205 V199 H67 Z" fill="#fffaf0"/>
+  <path d="M74 197 V191" stroke="#2b120c" stroke-width="1.4"/>
+  <path d="M74 166 C80 176 81 185 74 192 C67 185 68 176 74 166 Z" fill="#ffd27a"/>
+  <path d="M74 174 C77 180 77 186 74 189 C71 186 71 180 74 174 Z" fill="#fff8e0"/>
+
+  <!-- pencil cup and blank cards on the right -->
+  <ellipse cx="328" cy="290" rx="44" ry="5" fill="#120404" opacity="0.55" filter="url(#suggestions-shadow-sm)"/>
+  <g transform="rotate(-6 345 278)">
+    <rect x="300" y="276" width="70" height="8" rx="1.5" fill="#e3cfc3"/>
+    <rect x="302" y="270" width="68" height="7" rx="1.5" fill="#f9efec"/>
+    <rect x="301" y="264" width="68" height="7" rx="1.5" fill="url(#suggestions-paper)"/>
+    <path d="M301 271 H369 M302 277 H370" stroke="#c9b3a8" stroke-width="0.8"/>
+  </g>
+  <!-- pencils, behind the cup's rim -->
+  <g transform="rotate(-14 318 230)">
+    <rect x="313" y="196" width="8" height="64" fill="#d9a43a"/>
+    <rect x="313" y="196" width="3" height="64" fill="#f0c860"/>
+    <path d="M313 196 L317 184 L321 196 Z" fill="#ecd2a8"/>
+    <path d="M315.6 188 L317 184 L318.4 188 Z" fill="#2b120c"/>
+  </g>
+  <g transform="rotate(10 336 232)">
+    <rect x="332" y="204" width="8" height="58" fill="#992a21"/>
+    <rect x="332" y="204" width="3" height="58" fill="#c86d5f"/>
+    <path d="M332 204 L336 192 L340 204 Z" fill="#ecd2a8"/>
+    <path d="M334.6 196 L336 192 L337.4 196 Z" fill="#2b120c"/>
+  </g>
+  <path d="M306 236 H346 L342 282 C342 285 310 285 310 282 Z" fill="url(#suggestions-cup)"/>
+  <ellipse cx="326" cy="236" rx="20" ry="4.5" fill="#481010"/>
+  <path d="M308 238 C316 241 336 241 344 238" stroke="#e08a7a" stroke-width="1.2" fill="none" opacity="0.7"/>
+  <path d="M312 244 L315 278" stroke="#fff4d6" stroke-width="2" stroke-linecap="round" opacity="0.35"/>
+
+  <!-- the suggestion box -->
+  <g>
+    <!-- shadow on the wall and ledge -->
+    <rect x="128" y="146" width="168" height="146" rx="6" fill="#120404" opacity="0.6" filter="url(#suggestions-shadow)" transform="translate(10 6)"/>
+    <!-- right side, in shadow -->
+    <path d="M276 140 L296 124 V270 L276 288 Z" fill="url(#suggestions-box-side)"/>
+    <!-- lid, seen from above -->
+    <path d="M118 140 L138 124 H296 L276 140 Z" fill="url(#suggestions-box-top)"/>
+    <path d="M118 140 L138 124 H296" fill="none" stroke="#f6d2a2" stroke-width="1.2" opacity="0.8"/>
+    <!-- the slot, and the card going into it -->
+    <path d="M168 135 L174 130 H246 L240 135 Z" fill="#1a0a05"/>
+    <g transform="rotate(-4 207 120)">
+      <path d="M176 133 L180 70 H240 L238 133 Z" fill="#120404" opacity="0.35" filter="url(#suggestions-soft)" transform="translate(5 3)"/>
+      <path d="M176 133 L180 66 H240 L238 133 Z" fill="url(#suggestions-paper)"/>
+      <path d="M180 66 H240 L239.6 74 H179.5 Z" fill="#ead7cc" opacity="0.6"/>
+      <!-- a small cross, and a few handwritten lines -->
+      <path d="M190 80 H196 M193 77 V83" stroke="#992a21" stroke-width="2" stroke-linecap="round"/>
+      <g fill="none" stroke="#6e3a2e" stroke-width="1.5" stroke-linecap="round" opacity="0.8">
+        <path d="M202 81 C206 78 208 84 212 80 S218 83 222 80 S228 82 230 80"/>
+        <path d="M187 93 C191 90 194 96 198 92 S205 95 209 92 S217 95 221 92 S228 94 231 92"/>
+        <path d="M187 104 C191 101 194 107 198 103 S205 106 209 103 S215 105 218 103"/>
+        <path d="M187 115 C191 112 194 118 198 114 S206 117 210 114 S219 117 224 114"/>
+      </g>
+      <path d="M179 70 L181 66 H210 L182 124 Z" fill="#fff" opacity="0.25"/>
+    </g>
+    <!-- lid edge over the front face, so the card sits behind it -->
+    <path d="M168 135 L240 135" stroke="#1a0a05" stroke-width="1.4"/>
+    <!-- front face -->
+    <rect x="118" y="140" width="158" height="148" rx="3" fill="url(#suggestions-box-front)"/>
+    <rect x="118" y="140" width="158" height="9" fill="#6b4226" opacity="0.55"/>
+    <path d="M118 149.5 H276" stroke="#e2b07a" stroke-width="1" opacity="0.6"/>
+    <!-- grain -->
+    <g fill="none" stroke="#5a3a22" stroke-width="1" opacity="0.35">
+      <path d="M122 168 C150 164 170 172 200 167 S250 163 272 169"/>
+      <path d="M122 262 C150 258 176 266 204 260 S252 257 272 263"/>
+      <path d="M122 276 C152 273 178 279 206 275 S254 272 272 277"/>
+    </g>
+    <!-- carved inset panel -->
+    <rect x="134" y="160" width="126" height="114" rx="6" fill="url(#suggestions-inset)"/>
+    <rect x="134" y="160" width="126" height="114" rx="6" fill="none" stroke="#3b2316" stroke-width="2" opacity="0.7"/>
+    <path d="M140 272 H254 Q258 272 258 268 V166" fill="none" stroke="#d9a26a" stroke-width="1.4" opacity="0.6"/>
+    <!-- brass medallion with a lightbulb: an idea -->
+    <circle cx="197" cy="216" r="38" fill="#2b150a" opacity="0.5" filter="url(#suggestions-shadow-sm)" transform="translate(2 4)"/>
+    <circle cx="197" cy="216" r="38" fill="url(#suggestions-medal)"/>
+    <circle cx="197" cy="216" r="32" fill="none" stroke="#7c5f24" stroke-width="1.6"/>
+    <circle cx="197" cy="216" r="34.5" fill="none" stroke="#fff4d6" stroke-width="0.8" opacity="0.7"/>
+    <g fill="none" stroke="#5a3f14" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M187 222 C180 215 180 197 197 194 C214 197 214 215 207 222 C204 226 204 229 204 232 H190 C190 229 190 226 187 222 Z"/>
+      <path d="M191 238 H203"/>
+      <path d="M193 243 H201"/>
+      <path d="M192 216 C192 209 197 208 197 213 C197 208 202 209 202 216"/>
+      <path d="M192 216 V224 M202 216 V224" stroke-width="2"/>
+    </g>
+    <g stroke="#5a3f14" stroke-width="2.4" stroke-linecap="round">
+      <path d="M197 186 V181"/>
+      <path d="M176 200 L172 197"/>
+      <path d="M218 200 L222 197"/>
+      <path d="M180 189 L177 185"/>
+      <path d="M214 189 L217 185"/>
+    </g>
+    <path d="M176 202 C178 192 186 186 194 184" fill="none" stroke="#fff4d6" stroke-width="1.6" stroke-linecap="round" opacity="0.8"/>
+    <!-- brass hasp over the lid -->
+    <path d="M189 138 H205 V150 C205 154 189 154 189 150 Z" fill="url(#suggestions-gold)"/>
+    <circle cx="197" cy="147" r="1.8" fill="#3b2316"/>
+    <!-- brass corner caps -->
+    <g fill="url(#suggestions-gold)">
+      <path d="M118 140 H132 V144 H122 V154 H118 Z"/>
+      <path d="M276 140 H262 V144 H272 V154 H276 Z"/>
+      <path d="M118 288 H132 V284 H122 V274 H118 Z"/>
+      <path d="M276 288 H262 V284 H272 V274 H276 Z"/>
+    </g>
+    <!-- light falling across the front -->
+    <path d="M118 140 H170 L130 288 H118 Z" fill="#fff4d6" opacity="0.07"/>
+  </g>
+
+  <!-- vignette -->
+  <circle cx="200" cy="200" r="215" fill="none" stroke="#1a0505" stroke-width="60" opacity="0.32" filter="url(#suggestions-shadow)"/>
+</g>
+    <rect x="-59.05511811023622" y="-59.05511811023622" width="1118.1102362204724" height="289.0551181102362" fill="url(#topShade)"/>
+    <rect x="-59.05511811023622" y="610" width="1118.1102362204724" height="449.0551181102362" fill="url(#lowShade)"/>
+  </g>
+
+  <text transform="translate(260.6 135.6) rotate(-33.31)" text-anchor="middle" font-family="Georgia" font-size="27" font-weight="bold" fill="#f9efec">S</text><text transform="translate(279.6 123.8) rotate(-30.36)" text-anchor="middle" font-family="Georgia" font-size="27" font-weight="bold" fill="#f9efec">T</text><text transform="translate(295.4 115.0) rotate(-27.98)" text-anchor="middle" font-family="Georgia" font-size="27" font-weight="bold" fill="#f9efec">.</text><text transform="translate(322.9 101.6) rotate(-23.97)" text-anchor="middle" font-family="Georgia" font-size="27" font-weight="bold" fill="#f9efec">P</text><text transform="translate(346.7 91.8) rotate(-20.58)" text-anchor="middle" font-family="Georgia" font-size="27" font-weight="bold" fill="#f9efec">H</text><text transform="translate(367.8 84.5) rotate(-17.66)" text-anchor="middle" font-family="Georgia" font-size="27" font-weight="bold" fill="#f9efec">I</text><text transform="translate(386.5 79.0) rotate(-15.08)" text-anchor="middle" font-family="Georgia" font-size="27" font-weight="bold" fill="#f9efec">L</text><text transform="translate(410.3 73.3) rotate(-11.87)" text-anchor="middle" font-family="Georgia" font-size="27" font-weight="bold" fill="#f9efec">O</text><text transform="translate(434.6 68.9) rotate(-8.62)" text-anchor="middle" font-family="Georgia" font-size="27" font-weight="bold" fill="#f9efec">P</text><text transform="translate(458.5 66.0) rotate(-5.47)" text-anchor="middle" font-family="Georgia" font-size="27" font-weight="bold" fill="#f9efec">A</text><text transform="translate(482.3 64.4) rotate(-2.32)" text-anchor="middle" font-family="Georgia" font-size="27" font-weight="bold" fill="#f9efec">T</text><text transform="translate(505.8 64.0) rotate(0.76)" text-anchor="middle" font-family="Georgia" font-size="27" font-weight="bold" fill="#f9efec">E</text><text transform="translate(530.5 65.1) rotate(4.01)" text-anchor="middle" font-family="Georgia" font-size="27" font-weight="bold" fill="#f9efec">R</text><text transform="translate(568.8 69.5) rotate(9.09)" text-anchor="middle" font-family="Georgia" font-size="27" font-weight="bold" fill="#f9efec">&amp;</text><text transform="translate(604.8 76.8) rotate(13.91)" text-anchor="middle" font-family="Georgia" font-size="27" font-weight="bold" fill="#f9efec">S</text><text transform="translate(626.4 82.7) rotate(16.86)" text-anchor="middle" font-family="Georgia" font-size="27" font-weight="bold" fill="#f9efec">T</text><text transform="translate(643.6 88.3) rotate(19.24)" text-anchor="middle" font-family="Georgia" font-size="27" font-weight="bold" fill="#f9efec">.</text><text transform="translate(675.8 101.0) rotate(23.78)" text-anchor="middle" font-family="Georgia" font-size="27" font-weight="bold" fill="#f9efec">M</text><text transform="translate(697.4 111.2) rotate(26.92)" text-anchor="middle" font-family="Georgia" font-size="27" font-weight="bold" fill="#f9efec">I</text><text transform="translate(716.3 121.4) rotate(29.74)" text-anchor="middle" font-family="Georgia" font-size="27" font-weight="bold" fill="#f9efec">N</text><text transform="translate(738.2 134.8) rotate(33.11)" text-anchor="middle" font-family="Georgia" font-size="27" font-weight="bold" fill="#f9efec">A</text>
+
+  <text x="500" y="752" text-anchor="middle" font-family="Georgia" font-size="51"
+        font-weight="bold" letter-spacing="5.1000000000000005" fill="#f9efec">SUGGESTIONS</text>
+
+  <rect x="280" y="778" width="440" height="78" rx="39" fill="#f9efec"/>
+  <g transform="translate(340 817) scale(0.72)"><circle cx="-30" cy="0" r="7" fill="#c4261a"/><path d="M-14.73596875004335 -14.040000000000001A18 18 0 0 1 -14.73596875004335 14.040000000000001" fill="none" stroke="#c4261a" stroke-width="7" stroke-linecap="round"/><path d="M-4.723496527859659 -26.52A34 34 0 0 1 -4.723496527859659 26.52" fill="none" stroke="#c4261a" stroke-width="7" stroke-linecap="round"/><path d="M5.28897569432403 -39A50 50 0 0 1 5.28897569432403 39" fill="none" stroke="#c4261a" stroke-width="7" stroke-linecap="round"/></g>
+  <text x="534" y="828" text-anchor="middle" font-family="Georgia" font-size="31" font-weight="bold"
+        letter-spacing="2" fill="#7a1a12">TAP YOUR PHONE</text>
+
+  <text x="500" y="900" text-anchor="middle" font-family="Georgia" font-size="23" fill="#f3d7d2">www.spsmwayland.org/c/suggestions</text>
+</svg>

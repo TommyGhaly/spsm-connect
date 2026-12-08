@@ -2,7 +2,7 @@
  * `/c/<slug>` in the **full app** — the other side of an App Clip invocation.
  *
  * ---------------------------------------------------------------------------
- * These eight URLs are printed on tags and cards around the church, and iOS
+ * These nine URLs are printed on tags and cards around the church, and iOS
  * resolves one of them in whichever way costs the person least:
  *
  *   - **App not installed** → the App Clip card, and `src/clip/ClipRoot.tsx`
@@ -92,7 +92,12 @@ export default function ClipLanding() {
      * has no router. The table's own header lists this file as one of the four
      * places a row has to agree with; that agreement is what the cast rests on.
      */
-    return <Redirect href={meta.appPath as Href} />;
+    /*
+     * `/c/suggestions` lands on a form too — a fixed one, `appPath` itself —
+     * so it gets the same anchor as `/c/forms` above: the hub beneath it, and
+     * a back arrow to the list rather than out of the stack.
+     */
+    return <Redirect href={meta.appPath as Href} withAnchor={meta.appPath.startsWith('/forms/')} />;
   }
 
   return (

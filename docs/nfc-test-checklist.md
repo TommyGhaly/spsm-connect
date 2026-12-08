@@ -1,6 +1,6 @@
 # NFC tag test checklist
 
-There are nine tags, and every one is `https://www.spsmwayland.org/c/<slug>`.
+There are ten tags, and every one is `https://www.spsmwayland.org/c/<slug>`.
 **Check the `www.`** when you write a tag. The apex domain redirects with a 301,
 Apple won't follow that redirect, and a tag without `www.` will open Safari
 instead of the clip.
@@ -26,6 +26,7 @@ Test each tag in up to four states, because each state takes a different path:
 | ☐ | `/c/bookstore` | Shelf + Apple Pay. If there's no merchant ID, no wallet, or the card is declined, it should show the hand-off card instead | `/bookstore` | `/bookstore` |
 | ☐ | `/c/forms` | Opens straight into the form set in `config/forms.nfcFormSlug`, **not** the list; the list is one tap away. Fill it in and send it | `/forms/<nfcFormSlug>`. A spinner first, then a redirect. Falls back to `vehicle-registration` if the config read fails | `/forms` |
 | ☐ | `/c/photos` | Camera only (no photo library in a clip), filed under `config/events.mainSection`. The section can be changed from the pill | `/` (the camera is the home screen) | `/events` |
+| ☐ | `/c/suggestions` | Opens straight into the `suggestions` form, always. Changing `config/forms.nfcFormSlug` must **not** change it. If the form isn't published yet you'll see "Not open right now" | `/forms/suggestions` | `/forms/suggestions` |
 | ☐ | `/c/register-vehicle` | **Taksis's clip, not ours**: Taksis should open | SPSM Connect must **not** claim it. Taksis or Safari should open | Taksis's page |
 
 For every tag in state B or C, also check:

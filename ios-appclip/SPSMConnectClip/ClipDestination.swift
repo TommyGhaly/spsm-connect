@@ -1,6 +1,6 @@
 import Foundation
 
-/// The eight experiences, as one enum.
+/// The nine experiences, as one enum.
 ///
 /// The Swift half of `src/clip/experiences.ts`, and the four things that file
 /// says every row must agree with apply here unchanged:
@@ -20,6 +20,12 @@ enum ClipDestination: String, CaseIterable {
     case bookstore
     case forms
     case photos
+    case suggestions
+
+    /// The form `/c/suggestions` opens, fixed here rather than read from
+    /// `config/forms` so no setting can repoint that tag. Matches
+    /// `SUGGESTIONS_FORM_SLUG` in `src/clip/experiences.ts`.
+    static let suggestionsFormSlug = "suggestions"
 
     /// The card title in App Store Connect, repeated here for the clip's own
     /// header. Kept identical so the card and the screen agree.
@@ -33,6 +39,7 @@ enum ClipDestination: String, CaseIterable {
         case .bookstore: return "The Bookstore"
         case .forms: return "Church Forms"
         case .photos: return "Send a Photograph"
+        case .suggestions: return "Suggestions"
         }
     }
 
@@ -48,6 +55,7 @@ enum ClipDestination: String, CaseIterable {
         case .bookstore: return "/bookstore"
         case .forms: return "/forms"
         case .photos: return "/events"
+        case .suggestions: return "/forms/\(Self.suggestionsFormSlug)"
         }
     }
 }

@@ -72,7 +72,7 @@ const PRINT_BLEED_MM = 4.5;
 const ONLY = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1] : null;
 
 /*
- * One palette for all nine, Taksis's included: on a wall of tags they read as
+ * One palette for all ten, Taksis's included: on a wall of tags they read as
  * one set, and the picture is what tells them apart. The church's maroon, with
  * the red pushed brighter than the theme's for a sticker lit by whatever is in
  * the room.
@@ -86,7 +86,7 @@ const PALETTE = {
   url: '#f3d7d2',
 };
 
-/** The nine. `label` is the sticker's name, set in tracked capitals. */
+/** The ten. `label` is the sticker's name, set in tracked capitals. */
 const STICKERS = [
   { slug: 'give', label: 'Give' },
   { slug: 'schedule', label: 'This Week' },
@@ -97,6 +97,7 @@ const STICKERS = [
   { slug: 'bookstore', label: 'Bookstore' },
   { slug: 'forms', label: 'Church Forms' },
   { slug: 'photos', label: 'Photographs' },
+  { slug: 'suggestions', label: 'Suggestions' },
   { slug: 'register-vehicle', label: 'Register Car', taksis: true },
 ];
 
@@ -260,7 +261,7 @@ async function main() {
 
   if (ONLY) return;
 
-  /* All nine on one sheet, for checking them side by side or sending a proof. */
+  /* All ten on one sheet, for checking them side by side or sending a proof. */
   const cell = 600;
   const gap = 40;
   const cols = 3;
