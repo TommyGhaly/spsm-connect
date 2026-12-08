@@ -55,7 +55,7 @@ import {
   type ComponentProps,
   type ReactNode,
 } from 'react';
-import { Pressable, ScrollView, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, TextInput, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   DEFAULT_BOOKSTORE_CONFIG,
@@ -124,6 +124,24 @@ const BASKET_BAR_SPACE = 72;
 const SKELETON_CARD = 290;
 
 /**
+ * How wide a book's tile is meant to be, near enough. Points.
+ *
+ * The shelf was two columns, which is the right number on a phone — a tile a
+ * little under 200 wide, the width `COVER_HEIGHT` was set against — and the
+ * wrong one anywhere wider: on an iPad two columns made every cover the size of
+ * a paperback. So the count follows the window instead, as many tiles of about
+ * this width as fit, and never fewer than two. A phone still gets two; an iPad
+ * gets five or six, and each tile stays the shape it was drawn for.
+ */
+const TILE_WIDTH = 180;
+
+/** How many books to a row in a window this wide. */
+function useShelfColumns(): number {
+  const { width } = useWindowDimensions();
+  return Math.max(2, Math.floor(width / TILE_WIDTH));
+}
+
+/**
  * The shop, and the held edits the editor may be carrying.
  *
  * The provider sits above the editor rather than inside it so that the item's
@@ -154,6 +172,7 @@ function Shelf({
 }) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
+  const columns = useShelfColumns();
   const router = useRouter();
   const { canReview, canEdit } = useBookstoreAdmin();
   /**
@@ -635,9 +654,12 @@ function Shelf({
   return (
     <View style={{ flex: 1, backgroundColor: theme.color.paper }}>
       <FlashList
+        /* Remounted when the count changes — turning an iPad — rather than
+           asking the recycler to re-flow its grid mid-scroll. */
+        key={columns}
         data={shelf}
         keyExtractor={(product) => product.slug}
-        numColumns={2}
+        numColumns={columns}
         ListHeaderComponent={header}
         /* Drawn under an empty shelf too. The notes are about the shop, not
            about the books in it, and a search that matched nothing is exactly
@@ -665,7 +687,7 @@ function Shelf({
             inCart={inCartOf(basket.cart, item.slug)}
             /* Which side of the seam this card is on. The column count lives
                here, so the answer is worked out here too. */
-            atRightEdge={index % 2 === 1}
+            atRightEdge={index % columns === columns - 1}
             onOpen={() => openDetail(item)}
             onAdd={() => addFromCard(item)}
           />
@@ -1152,6 +1174,7 @@ function Empty({
 }) {
   const filtered = inCategory || clearance;
   const theme = useTheme();
+  const columns = useShelfColumns();
 
   /*
    * The shape of the shelf, before the shelf.
@@ -1180,7 +1203,8 @@ function Empty({
         accessibilityLabel="Opening the shop"
         style={{ flexDirection: 'row', flexWrap: 'wrap' }}
       >
-        {[0, 1, 2, 3, 4, 5].map((plate) => (
+        {/* Three rows of however many the shelf will have. */}
+        {Array.from({ length: columns * 3 }, (_, plate) => (
           /* The grid the covers will land in, down to the joins: no radius,
              the seam down the middle drawn by the left-hand plate of each pair,
              and `space.xs` under every plate. A plate laid out differently from
@@ -1189,12 +1213,12 @@ function Empty({
           <View
             key={plate}
             style={{
-              width: '50%',
+              width: `${100 / columns}%`,
               height: SKELETON_CARD,
               marginBottom: theme.space.xs,
               backgroundColor: theme.color.paperSunken,
               borderColor: theme.color.rule,
-              borderRightWidth: plate % 2 === 0 ? 1 : 0,
+              borderRightWidth: plate % columns === columns - 1 ? 0 : 1,
             }}
           />
         ))}

@@ -36,7 +36,7 @@ import {
 } from '@spsm/shared';
 
 import { Choice, Close, Field, Problem, Sheet } from '@/components/Fields';
-import { Button, Card } from '@/components/Surface';
+import { Button, Card, usePageSidePadding } from '@/components/Surface';
 import { Body, Heading, Label, Micro, Small } from '@/components/Type';
 import { money } from '@/payments/money';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -56,6 +56,7 @@ const FILTERS: { id: Filter; label: string }[] = [
 
 export function Orders() {
   const theme = useTheme();
+  const side = usePageSidePadding();
   /* Refunding is a Function guarded by `mayManageOrders`, which is the
      bookstore grant and not finance — so a treasurer reading this queue is
      offered everything on it except the one control that would 403. */
@@ -255,7 +256,9 @@ export function Orders() {
         data={ordered}
         keyExtractor={(order) => order.id}
         ListHeaderComponent={header}
-        contentContainerStyle={{ padding: theme.space.gutter }}
+        // The page's column on an iPad, as every `Screen` has, rather than an
+        // order's total a thousand points from its name.
+        contentContainerStyle={{ padding: theme.space.gutter, paddingHorizontal: side }}
         ListEmptyComponent={
           loaded !== null ? (
             <Card gap={theme.space.sm}>

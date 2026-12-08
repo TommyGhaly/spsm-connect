@@ -67,7 +67,7 @@ export function Book({
    * to, now that the grid has no gaps: every card draws the rules on the two
    * sides that face a neighbour, and the last column has no neighbour to its
    * right — only the bezel. Passed as a boolean rather than the index it is
-   * derived from, because two columns is the list's business and the card
+   * derived from, because the column count is the list's business and the card
    * should not have to know the number to know which side it is on.
    */
   atRightEdge: boolean;

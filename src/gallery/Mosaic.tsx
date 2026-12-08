@@ -45,7 +45,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, View, useWindowDimensions } from 'react-native';
 import type { GalleryTree } from '@spsm/shared';
 
-import { useScroller } from '@/components/Surface';
+import { usePageWidth, useScroller } from '@/components/Surface';
 import { Small } from '@/components/Type';
 import { useTheme } from '@/theme/ThemeProvider';
 
@@ -117,10 +117,11 @@ export function Mosaic({
   onChanged: () => void;
 }) {
   const theme = useTheme();
-  const { width } = useWindowDimensions();
+  // The page's column, not the window: on an iPad the page is capped, and rows
+  // justified to the window would run off its right edge.
+  const page = usePageWidth();
   const [open, setOpen] = useState<number | null>(null);
 
-  const page = width - theme.space.gutter * 2;
   const rows = useMemo(() => justify(order, page), [order, page]);
   const reach = useReach();
 

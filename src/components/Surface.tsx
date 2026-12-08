@@ -7,7 +7,15 @@
  * theme once rather than guessed at on forty screens.
  */
 import { createContext, useContext, useMemo, useRef, useState, type ReactNode } from 'react';
-import { ActivityIndicator, Platform, Pressable, ScrollView, View, type ViewStyle } from 'react-native';
+import {
+  ActivityIndicator,
+  Platform,
+  Pressable,
+  ScrollView,
+  View,
+  useWindowDimensions,
+  type ViewStyle,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Subheading } from './Type';
@@ -60,6 +68,42 @@ export interface Scroller {
 }
 
 const ScrollerContext = createContext<Scroller | null>(null);
+
+/**
+ * The widest a page's content runs, inside the gutters. Points.
+ *
+ * A phone never reaches it — the largest is about 440 wide — so this only
+ * changes an iPad, or a phone in landscape. Uncapped, an iPad stretched every
+ * card, list row and the week's day card across a thousand points of glass: a
+ * service's time at one edge and its title read from the other. The column sits
+ * in the middle with the paper either side, the way the website's own pages
+ * hold a measure on a wide screen.
+ */
+export const MAX_PAGE_WIDTH = 720;
+
+/**
+ * How wide a `Screen`'s content is, inside its gutters — for something that
+ * lays itself out to the page by arithmetic rather than by flex (the gallery's
+ * justified rows), and so has to know the cap is there.
+ */
+export function usePageWidth(): number {
+  const theme = useTheme();
+  const { width } = useWindowDimensions();
+  return Math.min(width - theme.space.gutter * 2, MAX_PAGE_WIDTH);
+}
+
+/**
+ * The side padding that holds a list to the same column `Screen` does: the
+ * gutter on a phone, and on anything wider whatever centres `MAX_PAGE_WIDTH`.
+ *
+ * For a `FlashList`, which lays its rows out itself and takes only padding in
+ * its `contentContainerStyle` — no `maxWidth` to cap it with.
+ */
+export function usePageSidePadding(): number {
+  const theme = useTheme();
+  const { width } = useWindowDimensions();
+  return Math.max(theme.space.gutter, (width - MAX_PAGE_WIDTH) / 2);
+}
 
 /**
  * The enclosing `Screen`'s scroller, or null on a screen that does not scroll.
@@ -134,10 +178,18 @@ export function Screen({
     padding: theme.space.gutter,
     paddingBottom: padBottom ?? insets.bottom + theme.space.xl,
     gap: gap ?? theme.space.md,
+    // The column: full width on a phone, centred at `MAX_PAGE_WIDTH` past it.
+    width: '100%',
+    maxWidth: MAX_PAGE_WIDTH + theme.space.gutter * 2,
+    alignSelf: 'center',
   };
 
   if (!scroll) {
-    return <View style={[{ flex: 1, backgroundColor: theme.color.paper }, padding]}>{children}</View>;
+    return (
+      <View style={{ flex: 1, backgroundColor: theme.color.paper }}>
+        <View style={[{ flex: 1 }, padding]}>{children}</View>
+      </View>
+    );
   }
 
   return (
