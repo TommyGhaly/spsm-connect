@@ -336,6 +336,13 @@ export function CalendarScreen({
 
   const includesServants = result?.kind === 'ok' && result.feed.includesServants;
 
+  /*
+   * Breeze — the liturgies, classes and the rest of the church's own calendar —
+   * did not answer. Everything else still draws; whether that is a card or a
+   * footnote depends on whether anything else had an entry for this range.
+   */
+  const scheduleMissing = result?.kind === 'error';
+
   /**
    * Which kinds are on the calendar in front of the reader.
    *
@@ -481,14 +488,20 @@ export function CalendarScreen({
       ) : null}
 
       {/*
-        The grid is still drawn under this, and that is the point: the church's
-        own events and the bulletin are already in `byDay`, so an unreachable
-        Breeze costs the reader the liturgies and not the screen.
+        Only when there is nothing else to show. The church's own events, the
+        bulletin and the staff entries are already in `byDay`, so when Breeze
+        is down but any of those has something for this range, the reader gets
+        that schedule and a footnote at the foot (below) instead of a card
+        over a calendar that works.
       */}
-      {result?.kind === 'error' && result.message !== '' ? (
+      {scheduleMissing && byDay.size === 0 ? (
         <Card>
           <Label>The calendar could not be read</Label>
-          <Body color={theme.color.inkSoft}>{result.message}</Body>
+          <Body color={theme.color.inkSoft}>
+            {result?.kind === 'error' && result.message !== ''
+              ? result.message
+              : 'Could not reach the church calendar.'}
+          </Body>
         </Card>
       ) : null}
 
@@ -535,6 +548,17 @@ export function CalendarScreen({
           />
         ) : null}
       </View>
+
+      {/*
+        The footnote half of the card above: some of the week is here, and the
+        reader is told what is not, in one quiet line rather than an alarm.
+      */}
+      {scheduleMissing && byDay.size > 0 ? (
+        <Micro color={theme.color.inkFaint}>
+          Showing the bulletin and church events only. The rest of the church calendar could not be
+          reached, so some services may not be listed.
+        </Micro>
+      ) : null}
 
       {!isServant && !sessionLoading ? <SignInOffer onOpenPage={onOpenPage} /> : null}
 

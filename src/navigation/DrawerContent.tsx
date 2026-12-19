@@ -89,16 +89,13 @@ const ABOUT: Row[] = [
 /**
  * The camp's three screens, for whoever has been given the camp.
  *
- * Here because the tab bar cannot hold them. The register earns a tab, and only
- * during the camp — `useCampWeek` decides that, and the note on it says the
- * rest of the year the register "lives in the drawer with everything else".
- * This is the drawer it meant: without these rows there is no way to reach any
- * camp screen in September, which is when somebody closes the servants' form
- * for next summer.
+ * The only way in. The camp is a drawer section of its own — no tab bar under
+ * it, and the masthead's Home row is the way back out, as with the galleries —
+ * so these rows are the door all year round. See `admin/camp/_layout.tsx`.
  *
- * Shown on the `camp` grant and hidden otherwise, for the reason the tab bar
- * gives: not a security boundary — `firestore.rules` is — but drawing a door
- * somebody cannot open is its own kind of lie.
+ * Shown on the `camp` grant and hidden otherwise: not a security boundary —
+ * `firestore.rules` is — but drawing a door somebody cannot open is its own
+ * kind of lie.
  */
 const CAMP: Row[] = [
   /*
@@ -169,6 +166,18 @@ export function DrawerContent({ navigation, state }: DrawerContentComponentProps
    */
   const go = (href: Href) => {
     router.push(href);
+    navigation.closeDrawer();
+  };
+
+  /*
+   * The camp's three screens are views of one place, not levels of it, so
+   * moving between them from here swaps the screen rather than stacking it —
+   * the same `replace` the camp's own nav uses. From anywhere else it is an
+   * ordinary push into the camp's stack.
+   */
+  const goCamp = (href: Href) => {
+    if (pathname.startsWith('/admin/camp')) router.replace(href);
+    else router.push(href);
     navigation.closeDrawer();
   };
 
@@ -332,7 +341,7 @@ export function DrawerContent({ navigation, state }: DrawerContentComponentProps
               icon={row.icon}
               active={row.href === active}
               last={index === CAMP.length - 1}
-              onPress={() => go(row.href)}
+              onPress={() => goCamp(row.href)}
             />
           ))}
         </Group>

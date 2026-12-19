@@ -134,6 +134,20 @@ export default function DrawerLayout() {
           }}
         />
 
+        {/*
+          * The summer camp, for whoever runs it: a stack of three sibling
+          * screens that draws its own header, like the two above. Every route
+          * in it is guarded by `CampShell`; the drawer row only appears on the
+          * `camp` grant. See `admin/camp/_layout.tsx`.
+          */}
+        <Drawer.Screen
+          name="admin/camp"
+          options={{
+            title: 'Summer camp',
+            headerShown: false,
+          }}
+        />
+
         <Drawer.Screen name="about/index" options={{ title: 'About' }} />
         <Drawer.Screen name="about/[page]" options={{ title: 'About' }} />
         <Drawer.Screen name="livestream" options={{ title: 'Watch live' }} />

@@ -34,19 +34,12 @@
  * are the church asking you to turn up or to fill something in; Bookstore and
  * Giving are the two that take a payment. Two of each, either side.
  *
- * ## The register
+ * ## The register is not here any more
  *
- * `admin/camp/attendance` is a tab only during the camp, and lives in the
- * drawer the rest of the year. `href: null` is what hides it — the route stays
- * navigable, so the drawer link and any deep link still work; it just stops
- * being drawn in the bar. See `useCampWeek` for what "during the camp" means.
- *
- * During that week the bar is six wide and the camera is no longer centred —
- * six slots have no middle. That is the week it is least important: everybody
- * using the register is already in the camp's own screen all day.
- *
- * The URL is the website's, not a convenience: `/admin/camp/attendance` is App
- * Clip experience #9 and a tag pointing at it has to land here.
+ * During camp week `admin/camp/attendance` used to take a sixth slot in this
+ * bar. The camp is a drawer section of its own now — see
+ * `(drawer)/admin/camp/_layout.tsx` — reached from the drawer and left by its
+ * Home row, so the bar is five slots all year.
  *
  * ## The header
  *
@@ -68,9 +61,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon, type IconName } from '@/components/Icon';
 import { headerChrome, headerRoot } from '@/navigation/header';
-import { useCampWeek } from '@/camp/useCampWeek';
-import { mayAdminScreen } from '@/firebase/grants';
-import { useGrants } from '@/session/SessionProvider';
 import { useTheme } from '@/theme/ThemeProvider';
 
 /*
@@ -91,19 +81,6 @@ export default function TabLayout() {
   // The bar is twelve points shorter in landscape; `barHeight` is the only
   // thing that knows, and it needs the window to work it out.
   const window = useWindowDimensions();
-  const grants = useGrants();
-  const duringCamp = useCampWeek();
-
-  /*
-   * Both conditions, and in this order. The grant decides whether the register
-   * is reachable at all; the season only decides where the door is. Somebody
-   * without `camp` never sees it, in July or in February.
-   *
-   * Not a security boundary — firestore.rules is — but drawing a tab somebody
-   * cannot use is its own kind of lie.
-   */
-  const mayTakeRegister = mayAdminScreen(grants, 'camp');
-  const registerInBar = mayTakeRegister && duringCamp;
 
   const icon = (name: IconName) =>
     function TabIcon({ color, size }: { color: ColorValue; size: number }) {
@@ -181,33 +158,6 @@ export default function TabLayout() {
       />
       <Tabs.Screen name="giving" options={{ title: 'Giving', tabBarIcon: icon('gift') }} />
 
-      <Tabs.Screen
-        name="admin/camp/attendance"
-        options={{
-          title: 'Attendance',
-          tabBarIcon: icon('check'),
-          href: registerInBar ? undefined : null,
-        }}
-      />
-
-      {/*
-        The camp's other two screens: never in the bar, at any time of year.
-
-        `href: null` unconditionally, which is not the same decision the
-        register's line above makes. The register is used all day, at a door, by
-        somebody whose thumb should not have to find it — that is what a tab is
-        for. These two are read: the front page once a season, to open or close
-        the servants' form, and the groups when somebody in the hall asks which
-        crew a child is in. Both are one press from the register's own nav and
-        from the drawer, and neither is worth a sixth slot in a bar that is
-        already at five.
-
-        They are declared here rather than left implicit because a file under a
-        `Tabs` directory *is* a tab: without these lines the navigator would
-        draw two more, labelled from their filenames, for everybody.
-      */}
-      <Tabs.Screen name="admin/camp/index" options={{ title: 'Camp', href: null }} />
-      <Tabs.Screen name="admin/camp/groups" options={{ title: 'Groups', href: null }} />
     </Tabs>
   );
 }
